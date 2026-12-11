@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Code workspace</title>
+  <link rel="stylesheet" href="style.css?v=tools-only-1">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+  <header>
+    <div class="brand"><button id="toggle-explorer" class="sidebar-toggle" aria-controls="explorer" aria-expanded="true" aria-label="Hide workspace sidebar" title="Hide workspace sidebar"><svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="20" height="16" rx="2"/><path d="M9 3v16"/></svg></button><span class="brand-mark">◈</span><div><strong>Code workspace</strong><small>A workspace for understanding software</small></div></div>
+    <div class="header-actions"><span id="revision" class="muted"></span><button id="load">Load map</button><button id="export">Export map</button><button id="retry-graphics" hidden title="Software rendering is active. Restart VS Code or your browser, then retry GPU rendering.">Retry GPU</button><button id="theme" aria-label="Switch light and dark theme">Dark</button><button id="toggle-inspector" class="sidebar-toggle" aria-controls="inspector" aria-expanded="true" aria-label="Hide details sidebar" title="Hide details sidebar"><svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="20" height="16" rx="2"/><path d="M15 3v16"/></svg></button></div>
+  </header>
+  <aside id="explorer">
+    <div class="section-label">WORKSPACE</div>
+    <select id="workspace-picker" aria-label="Current workspace"><option value="">Choose a workspace</option></select><button id="open-workspace">Open workspace</button><button id="open-agent-prompt">Agent prompt</button><small id="map-status" role="status" hidden></small><nav id="areas" aria-label="Systems"></nav>
+    <div class="explorer-heading"><span class="section-label">SOURCE EXPLORER</span><span id="file-count" class="muted"></span></div>
+    <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Find a file or machinery" aria-label="Find a file or machinery"></label>
+    <div id="files"></div><div class="explorer-footer">Forms follow connections and contents.<br>Open a piece to explore its machinery.<br><a href="/guide" target="_blank" rel="noopener">Connect another PC or agent</a></div>
+  </aside>
+  <main>
+    <section id="welcome" hidden>
+      <h1>Explore your code</h1><p>Choose a local folder, GitHub repository, branch or pull request to start a workspace.</p>
+      <button id="welcome-open" class="primary">Open workspace</button> <button id="welcome-prompt">Build with an agent</button>
+      <p>Already have a map? Use <strong>Load map</strong> above. Your maps and discussions stay on your server.</p>
+    </section>
+    <div class="scene-heading"><nav id="breadcrumbs" aria-label="Location"></nav><div class="scene-tools"><button id="tile-view">Tile view</button><button id="sync-views" hidden aria-pressed="false" title="Sync cameras across tiles; tiles of the same map also follow navigation">Sync</button><button id="compare-views" hidden>Before / after</button><button id="fit">Reset view</button><button id="overhead">Top view</button><button id="sideview">Side view</button><button id="feature-diff" hidden>Feature diff</button></div></div>
+    <div id="stage" aria-label="Interactive code map"><div id="tile-grid"></div></div>
+    <div id="scene-caption"><h1 id="scene-title"></h1><p id="scene-description"></p><div id="pages"></div></div>
+    <div id="spatial-key"><button data-kind="data" aria-pressed="false"><i class="signal-key"></i>Data paths</button><button data-kind="call" aria-pressed="false"><i></i>Calls</button><button id="flow" aria-pressed="true">Flow</button><select id="signal-filter" aria-label="Isolate named connection"><option value="">All connections</option></select><button id="node-labels" aria-pressed="true" title="Show building and layer names; when off, hover or select a piece to reveal them">Names</button><button id="connection-labels" aria-pressed="false" title="Show connection names on the pipes; when off, hover a piece to reveal its connections">Connection labels</button></div><div id="help">Drag to orbit · Scroll to zoom · Double-click to enter · Esc to go back</div>
+    <div id="fatal" hidden role="alert"></div>
+    <section id="walkthrough" aria-label="Source walkthrough">
+      <div class="walkthrough-heading"><span class="section-label">SOURCE WALKTHROUGH</span><span class="muted">Explained from code · Not a live execution</span></div>
+      <div class="step-content"><span id="step-number"></span><div><h2 id="step-title"></h2><p id="step-detail"></p></div></div>
+      <div class="step-controls"><button id="prev">Previous</button><button id="play">Play</button><button id="next">Next</button><div id="step-dots"></div><button id="step-source">View source</button></div>
+    </section>
+  </main>
+  <aside id="inspector">
+    <div class="inspector-tabs" role="tablist" aria-label="Selected piece"><button id="inspect-tab" role="tab" aria-selected="true" aria-controls="detail">Inspect</button><button id="discuss-tab" role="tab" aria-selected="false" aria-controls="discussion">Discuss</button></div>
+    <details id="visual-key" open><summary>Shapes &amp; connections</summary>
+      <p id="shape-key">Round with a ring = runs on its own (a thread or a loop).
+Dish = receives a stream (subscriber). Mast = sends a stream (publisher).
+Arch = RPC: other modules call it and get an answer back.</p>
+      <div><i class="flow-sample"></i>One-way motion = data flow</div>
+      <div><i class="call-sample"></i>Out and back = call / return</div>
+      <div><i class="once-sample"></i>Solid, still = read once</div>
+      <small>Motion shows direction, not measured runtime activity.</small>
+    </details>
+    <div id="detail" role="tabpanel" aria-labelledby="inspect-tab"></div>
+    <section id="discussion" role="tabpanel" aria-labelledby="discuss-tab" hidden>
+      <h2 id="review-object"></h2><p id="review-description" class="piece-description"></p><small id="review-location"></small>
+      <p class="review-help">Comments stay with this piece and its source revision. Ask your assistant in chat to review them; clicking here does not notify it.</p>
+      <div class="review-actions"><button id="copy-context">Copy context for chat</button><button id="refresh-comments" aria-label="Refresh comments">↻</button></div>
+      <div id="comments"></div>
+      <form id="comment-form"><label for="comment-body">Question or suggested change</label><textarea id="comment-body" rows="5" maxlength="20000" required placeholder="What would you like to understand or change?"></textarea><button id="save-comment" class="primary" type="submit">Save comment</button></form>
+      <p id="review-status" role="status"></p><textarea id="context-fallback" aria-label="Context to copy" rows="8" readonly hidden></textarea>
+    </section>
+  </aside>
+  <dialog id="agent-prompt-dialog" aria-labelledby="agent-prompt-title">
+    <div class="source-heading"><strong id="agent-prompt-title">Build a map with your agent</strong><button id="close-agent-prompt">Close</button></div>
+    <div class="prompt-fields">
+      <p>Add your source and question, then copy the prompt into your agent chat. It includes drawing guidance and instructions for saving the map here.</p>
+      <label for="prompt-source">PR, branch or local folder</label><input id="prompt-source" placeholder="PR URL, branch URL, or repository folder and branch" spellcheck="false">
+      <label for="prompt-intention">What do you want to understand, review or design?</label><textarea id="prompt-intention" rows="3" placeholder="For example: Review how this PR changes the control loop and explain when it can fail."></textarea>
+      <div class="review-actions"><button id="copy-agent-prompt" class="primary" disabled>Copy prompt</button><a href="/prompt.md" download="prompt.md">Download prompt.md</a></div>
+      <p id="prompt-status" role="status"></p>
+      <label for="prompt-text">Prompt to paste into your agent chat</label><textarea id="prompt-text" rows="12" readonly></textarea>
+    </div>
+  </dialog>
+  <dialog id="workspace-dialog" aria-labelledby="workspace-title">
+    <div class="source-heading"><strong id="workspace-title">Open workspace</strong><button id="close-workspace">Close</button></div>
+    <form id="workspace-form">
+      <label for="workspace-location">Local repository, GitHub branch or pull request</label>
+      <input id="workspace-location" required placeholder="/path/to/my-project or https://github.com/owner/repo" autocomplete="off" spellcheck="false">
+      <label for="workspace-branch">Branch (optional)</label><input id="workspace-branch" placeholder="feature/my-change" autocomplete="off" spellcheck="false">
+      <label for="workspace-base">Compare against (optional)</label><input id="workspace-base" placeholder="Repository default branch, usually main" autocomplete="off" spellcheck="false">
+      <p>Paste a GitHub branch or PR link, or a local repository with its branch. Feature maps read committed code without changing your checkout. The base defaults to the PR target or repository default branch.</p>
+      <p>Feature maps show the author’s intent, changed code, before/after diffs, and Python call references. Calls are source evidence, not a live execution. Leave Branch and Compare against empty to map a whole repository.</p>
+      <button class="primary" id="build-workspace" type="submit">Build and open</button>
+      <p id="workspace-status" role="status"></p>
+    </form>
+  </dialog>
+  <dialog id="diff-dialog" aria-labelledby="diff-title"><div class="source-heading"><div><strong id="diff-title">Feature changes</strong><small id="diff-meta"></small></div><button id="close-diff">Close</button></div><div class="diff-tools"><select id="diff-file" aria-label="Changed file"></select><button data-diff-view="patch">Diff</button><button data-diff-view="before">Before</button><button data-diff-view="after">After</button></div><pre id="diff-code"></pre></dialog>
+  <dialog id="intent-dialog"><div class="source-heading"><strong>Author’s stated intent</strong><button id="close-intent">Close</button></div><pre id="intent-text"></pre></dialog>
+  <dialog id="source-dialog"><div class="source-heading"><div><strong id="source-title"></strong><small id="source-meta"></small></div><button id="close-source">Close</button></div><pre id="source-code"></pre></dialog>
+  <div id="port-tooltip" role="tooltip" hidden></div>
+  <input id="map-file" type="file" accept=".json,application/json" hidden>
+  <script type="module" src="app.js?v=tools-only-1"></script>
+</body>
+</html>

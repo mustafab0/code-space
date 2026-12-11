@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+.review.sqlite3*
+.workspaces/
+.venv/
+packages/
+
+# User data and locally generated material never belong in the tool repository.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.zip
+*.bundle
+output/
+maps/
+snapshots/
+dist/model.json
+dist/sources.json
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/

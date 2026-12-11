@@ -1,0 +1,12 @@
+[Unit]
+Description=Code workspace shared server
+
+[Service]
+Type=exec
+WorkingDirectory=/path/to/code-workspace
+ExecStart=/path/to/code-workspace/.venv/bin/python /path/to/code-workspace/start.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
