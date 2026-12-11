@@ -197,7 +197,7 @@ No first contribution or priority is assigned by this draft. Areas already reque
 - [ ] [prompt.md](prompt.md): instructions an agent can use to build an explanation.
 - [ ] [MODEL.md](MODEL.md): the supported map format and fields.
 - [ ] [RULES.md](RULES.md): existing visual/evidence conventions; some reflect earlier experiments.
-- [ ] [README.md](README.md): vision, screenshots and quick start.
+- [ ] [README.md](README.md): vision and quick start.
 - [ ] [AGENT_GUIDE.md](AGENT_GUIDE.md): detailed setup, features and current implementation limits.
 - [ ] DimOS module-map standard and its reference examples, if the contribution concerns robotics. These live in the separate `module-map-standard` folder.
 - [ ] One chosen exported map: [name and revision]. Exports include source text; choose the example intentionally.

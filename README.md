@@ -4,10 +4,6 @@
 
 Software is easier to understand when you can see its parts, follow their connections and look inside. Code workspace turns a codebase into an explorable map: start with the system, enter a module, then follow the logic down to its source.
 
-![DimOS core shown as connected pieces in Code workspace](docs/images/explore.png)
-
-*Follow a blueprint from launch to running modules. Hover a piece to trace its connections.*
-
 ## The vision
 
 Programming should be something we can see and work with spatially, using our hands and movement as well as a keyboard. A module becomes something you can enter. Its data and working parts become things you can inspect. Describe a change in plain language, then see and understand what the generated code actually does.
@@ -19,10 +15,6 @@ Today, this is a browser-based prototype for **understanding and reviewing code*
 ## See the whole and the detail
 
 Open a piece to explore its internals. Follow a source walkthrough, inspect a function's branches, or keep multiple views side by side. Leave a comment on the exact piece you want to discuss.
-
-![A system overview beside the interior of ModuleCoordinator.build](docs/images/inside.png)
-
-*Keep the overview beside the machinery inside it. Each tile can be explored independently.*
 
 ## Try it
 
